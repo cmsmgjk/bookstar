@@ -1,0 +1,46 @@
+// 동화 원고에 필요한 만큼만 지원하는 작은 마크다운 변환기.
+// 문단, # 소제목, --- 장면 전환, ![설명](그림주소), **굵게**, *기울임*
+
+export const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const inline = (s) =>
+  esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+export function renderMarkdown(src) {
+  return String(src ?? '')
+    .trim()
+    .split(/\n\s*\n/)
+    .map((block) => {
+      const b = block.trim();
+      if (!b) return '';
+      if (/^-{3,}$/.test(b)) return '<div class="scene-break" aria-hidden="true">✦</div>';
+      const h = b.match(/^#{1,3}\s+(.*)$/);
+      if (h) return `<h3>${inline(h[1])}</h3>`;
+      // [그림] 설명 → 아직 그림이 없는 삽화 자리
+      const pic = b.match(/^\[그림\]\s*(.*)$/s);
+      if (pic) {
+        return `<figure class="pic-slot"><span aria-hidden="true">🎨</span><figcaption>${inline(pic[1])}</figcaption></figure>`;
+      }
+      // > 로 시작하는 줄들 → 편지·쪽지 상자
+      if (/^>/.test(b)) {
+        const inner = b
+          .split('\n')
+          .map((l) => l.replace(/^>\s?/, ''))
+          .join('\n')
+          .split(/\n\s*\n/)
+          .filter((p) => p.trim())
+          .map((p) => `<p>${inline(p.trim()).replace(/\n/g, '<br />')}</p>`)
+          .join('');
+        return `<blockquote class="letter">${inner}</blockquote>`;
+      }
+      const img = b.match(/^!\[(.*?)\]\((\S+?)\)$/);
+      if (img && /^(https?:\/\/|\/)/.test(img[2])) {
+        return `<figure><img src="${esc(img[2])}" alt="${esc(img[1])}" decoding="async" /></figure>`;
+      }
+      return `<p>${inline(b).replace(/\n/g, '<br />')}</p>`;
+    })
+    .join('\n');
+}

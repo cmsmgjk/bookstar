@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.DS_Store
+# 작품 파일은 공개 저장소에 올리지 않는다(그림은 Supabase Storage에 있음)
+illustrations/
+docs/
+supabase/.temp/

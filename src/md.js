@@ -26,13 +26,18 @@ export function renderMarkdown(src) {
       }
       // > 로 시작하는 줄들 → 편지·쪽지 상자
       if (/^>/.test(b)) {
-        const inner = b
+        const paras = b
           .split('\n')
           .map((l) => l.replace(/^>\s?/, ''))
           .join('\n')
           .split(/\n\s*\n/)
-          .filter((p) => p.trim())
-          .map((p) => `<p>${inline(p.trim()).replace(/\n/g, '<br />')}</p>`)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        // 여러 문단 끝의 짧은 한 줄(예: "린")은 편지 서명으로 보고 오른쪽에 붙인다.
+        const last = paras[paras.length - 1];
+        const signed = paras.length > 1 && last.length <= 8 && !last.includes('\n');
+        const inner = paras
+          .map((p, i) => `<p${signed && i === paras.length - 1 ? ' class="sign"' : ''}>${inline(p).replace(/\n/g, '<br />')}</p>`)
           .join('');
         return `<blockquote class="letter">${inner}</blockquote>`;
       }

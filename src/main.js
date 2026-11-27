@@ -54,11 +54,16 @@ async function route() {
   const r = parseRoute();
   let draw;
   try {
-    books ??= await loadBooks();
+    // 책장에 올 때마다 목록을 새로 받아서, 앱을 켜 둔 사이에 넣은 새 책도 바로 보이게 한다.
+    if (r.name === 'shelf' || !books) books = await loadBooks();
     if (r.name === 'shelf') {
       draw = () => drawShelf();
     } else {
-      const book = books.find((b) => b.id === r.id);
+      let book = books.find((b) => b.id === r.id);
+      if (!book) {
+        books = await loadBooks();
+        book = books.find((b) => b.id === r.id);
+      }
       if (!book) { location.hash = '#/'; return; }
       const chapters = await loadChapters(book.id);
       focusBook = book.id;

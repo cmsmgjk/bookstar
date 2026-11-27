@@ -120,7 +120,7 @@ function drawShelf() {
   });
   app.innerHTML = `<main class="shelf">
     <header class="shelf-head">
-      <h1>이야기 책장</h1>
+      <h1>별빛서재</h1>
       <p>오늘은 어떤 이야기를 읽어 볼까?</p>
     </header>
     <div class="shelf-grid">${items.join('') || '<p class="empty">아직 책이 없어요.</p>'}</div>

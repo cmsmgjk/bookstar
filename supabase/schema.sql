@@ -1,4 +1,4 @@
--- 이야기 책장: 동화책 앱 테이블
+-- 별빛서재: 동화책 앱 테이블
 -- CMSmosis의 기존 테이블과 섞이지 않도록 모두 story_ 접두사를 쓴다.
 
 create table if not exists public.story_books (

@@ -1,6 +1,6 @@
 {
-  "name": "이야기 책장",
-  "short_name": "이야기 책장",
+  "name": "별빛서재",
+  "short_name": "별빛서재",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FBF8F3",

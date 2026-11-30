@@ -1,11 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7C9BFF"/>
-      <stop offset="1" stop-color="#4B5FD6"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141B45"/>
+      <stop offset="0.55" stop-color="#2C3378"/>
+      <stop offset="1" stop-color="#5A4A9C"/>
     </linearGradient>
+    <radialGradient id="glow" cx="256" cy="196" r="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE7A3" stop-opacity="0.85"/>
+      <stop offset="0.35" stop-color="#FFC95C" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFC95C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF6D6"/>
+      <stop offset="1" stop-color="#FFC547"/>
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F3E6CC"/>
+      <stop offset="1" stop-color="#FFF9EC"/>
+    </linearGradient>
+    <linearGradient id="pageR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#F3E6CC"/>
+      <stop offset="1" stop-color="#FFF9EC"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#FFD978" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFE08A" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <path d="M256 176c-34-22-74-30-116-28v196c42-2 82 6 116 28 34-22 74-30 116-28V148c-42-2-82 6-116 28z" fill="#fff"/>
-  <path d="M256 176v196" stroke="#4B5FD6" stroke-width="10"/>
+  <g clip-path="url(#r)">
+
+  <rect width="512" height="512" fill="url(#sky)"/>
+
+  <!-- 작은 별들 -->
+  <g fill="#FFFFFF">
+    <circle cx="78" cy="92" r="3.2" opacity="0.9"/>
+    <circle cx="132" cy="58" r="2" opacity="0.7"/>
+    <circle cx="420" cy="74" r="3" opacity="0.9"/>
+    <circle cx="456" cy="140" r="2" opacity="0.6"/>
+    <circle cx="60" cy="190" r="2" opacity="0.6"/>
+    <circle cx="452" cy="238" r="2.6" opacity="0.75"/>
+    <circle cx="96" cy="276" r="2.4" opacity="0.7"/>
+    <circle cx="372" cy="40" r="1.8" opacity="0.6"/>
+  </g>
+  <path d="M398 168l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#FFE7A3" opacity="0.9"/>
+  <path d="M112 136l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#FFE7A3" opacity="0.85"/>
+
+  <!-- 별빛 -->
+  <circle cx="256" cy="196" r="190" fill="url(#glow)"/>
+  <path d="M196 356 L236 230 L276 230 L316 356 Z" fill="url(#beam)"/>
+
+  <!-- 큰 별 -->
+  <path d="M256 104 L281 162 L344 168 L296 209 L311 271 L256 238 L201 271 L216 209 L168 168 L231 162 Z"
+        fill="url(#star)" stroke="#FFF8E1" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- 펼친 책 -->
+  <path d="M256 362 C214 336 152 330 96 338 L96 418 C152 410 214 416 256 442 Z" fill="#E1C48C"/>
+  <path d="M256 362 C298 336 360 330 416 338 L416 418 C360 410 298 416 256 442 Z" fill="#E1C48C"/>
+  <path d="M256 350 C216 324 158 318 108 324 L108 404 C158 398 216 404 256 430 Z" fill="url(#pageL)"/>
+  <path d="M256 350 C296 324 354 318 404 324 L404 404 C354 398 296 404 256 430 Z" fill="url(#pageR)"/>
+  <path d="M256 350 L256 430" stroke="#D9BC86" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#E8D6B2" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M136 352 C170 348 204 352 232 364"/>
+    <path d="M136 374 C170 370 204 374 232 386"/>
+    <path d="M280 364 C308 352 342 348 376 352"/>
+    <path d="M280 386 C308 374 342 370 376 374"/>
+  </g>
+  </g>
 </svg>

@@ -10,6 +10,7 @@ create table if not exists public.story_books (
   cover_color text not null default '#5B7CFA',
   cover_emoji text not null default '📖',
   sort        int  not null default 0,       -- 책장에 놓이는 순서
+  folder      text not null default 'kids',  -- 책장 폴더: kids(어린이) / teen(청소년)
   published   boolean not null default true, -- false면 앱에 안 보임
   created_at  timestamptz not null default now()
 );

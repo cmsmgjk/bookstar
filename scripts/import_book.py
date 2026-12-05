@@ -117,6 +117,8 @@ def main():
     ap.add_argument("--emoji", default="📖")
     ap.add_argument("--color", default="#5B7CFA")
     ap.add_argument("--sort", type=int, default=0)
+    ap.add_argument("--folder", default="kids", choices=["kids", "teen"], help="책장 폴더: kids(어린이) / teen(청소년)")
+    ap.add_argument("--no-pictures", action="store_true", help="본문 그림과 [그림] 자리를 모두 빼고 표지만 쓴다")
     ap.add_argument("--dry-run", action="store_true", help="DB에 넣지 않고 장 목록만 보여 준다")
     a = ap.parse_args()
 
@@ -129,8 +131,13 @@ def main():
     find = (lambda name: upload_image(a.id, name)) if has_images else (lambda name: None)
     cover = find("cover")
     for i, (t, b) in enumerate(chapters):
-        img = find(f"ch{i + 1:02d}")
-        chapters[i] = (t, attach_image(b, img))
+        if a.no_pictures:
+            img = None
+            b = re.sub(r"\n*^\[그림\][^\n]*\n?", "\n", b, flags=re.M).strip() + "\n"
+            chapters[i] = (t, b)
+        else:
+            img = find(f"ch{i + 1:02d}")
+            chapters[i] = (t, attach_image(b, img))
         print(f"{i + 1:>2}. {t}  ({len(b)}자){'  🖼' if img else ''}")
     print(f"표지: {'그림' if cover else '없음(색+이모지)'}")
     if a.dry_run:
@@ -138,11 +145,11 @@ def main():
 
     sql = [
         "begin;",
-        f"""insert into public.story_books (id, title, author, summary, cover_color, cover_emoji, cover_image, sort)
-values ({q(a.id)}, {q(a.title)}, {q(a.author)}, {q(a.summary)}, {q(a.color)}, {q(a.emoji)}, {q(cover) if cover else 'null'}, {a.sort})
+        f"""insert into public.story_books (id, title, author, summary, cover_color, cover_emoji, cover_image, sort, folder)
+values ({q(a.id)}, {q(a.title)}, {q(a.author)}, {q(a.summary)}, {q(a.color)}, {q(a.emoji)}, {q(cover) if cover else 'null'}, {a.sort}, {q(a.folder)})
 on conflict (id) do update set title = excluded.title, author = excluded.author, summary = excluded.summary,
   cover_color = excluded.cover_color, cover_emoji = excluded.cover_emoji, cover_image = excluded.cover_image,
-  sort = excluded.sort;""",
+  sort = excluded.sort, folder = excluded.folder;""",
         f"delete from public.story_chapters where book_id = {q(a.id)};",
     ]
     for i, (t, b) in enumerate(chapters):

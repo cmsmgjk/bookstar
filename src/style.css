@@ -70,7 +70,7 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   justify-content: center;
   gap: 4cqw;
-  padding: 8cqw;
+  padding: 8%;
   color: #fff;
   text-align: center;
   background:
@@ -88,7 +88,7 @@ h1, h2, h3, p { margin: 0; }
 .cover-emoji { font-size: 34cqw; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25)); }
 .cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* 그림 표지: 제목을 그림 위쪽 하늘에 얹는다 */
-.cover:has(.cover-img) { justify-content: flex-start; padding-top: 9cqw; gap: 2cqw; }
+.cover:has(.cover-img) { justify-content: flex-start; padding-top: 9%; gap: 2cqw; }
 .cover:has(.cover-img)::after {
   content: '';
   position: absolute;
@@ -302,4 +302,69 @@ h1, h2, h3, p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- 폴더 (어린이 / 청소년) ---------- */
+.folders {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 18px;
+  max-width: 640px;
+}
+.folder { display: block; transition: transform 0.25s var(--ease); }
+.folder:active { transform: scale(0.96); }
+.folder-tile {
+  aspect-ratio: 1;
+  border-radius: 26px;
+  padding: 9%;
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.45), transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--t) 28%, var(--card)), color-mix(in srgb, var(--t) 55%, var(--card)));
+  border: 1px solid color-mix(in srgb, var(--t) 30%, transparent);
+  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--t) 80%, transparent);
+}
+.minis { height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 9%; }
+.mini {
+  width: 100%; height: 100%; min-height: 0;
+  object-fit: cover; object-position: center 70%;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.35);
+  display: grid; place-items: center; font-size: 28px;
+  background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 70%, #000));
+}
+.folder-empty { height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; }
+.folder-empty span { font-size: 54px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2)); }
+.folder-empty small { font-size: 13px; color: var(--fg); opacity: 0.6; }
+.folder-name { margin-top: 12px; display: flex; align-items: baseline; gap: 8px; }
+.folder-name strong { font-size: 20px; font-weight: 800; }
+.folder-name span { font-size: 14px; color: var(--muted); }
+.folder-sub { margin-top: 2px; font-size: 13px; color: var(--muted); }
+.shelf > .back + .shelf-head { margin-top: 6px; }
+
+/* 청소년판 표시: 표지 아래쪽에 굵은 띠 */
+.edition {
+  position: absolute;
+  z-index: 2;
+  left: 0; right: 0; bottom: 7%;
+  padding: 2.4cqw 0;
+  font-size: 13cqw;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+  color: #fff;
+  background: linear-gradient(90deg, rgba(40, 30, 110, 0.92), rgba(92, 60, 190, 0.92));
+  border-top: 0.8cqw solid #ffd166;
+  border-bottom: 0.8cqw solid #ffd166;
+  box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.35);
+  text-shadow: 0 0.6cqw 2cqw rgba(0, 0, 0, 0.4);
+}
+.folder-tile { position: relative; overflow: hidden; container-type: inline-size; }
+.folder-badge {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  padding: 3cqw 0; text-align: center;
+  font-size: 11cqw; font-weight: 900; letter-spacing: 0.18em; text-indent: 0.18em; color: #fff;
+  background: linear-gradient(90deg, rgba(40, 30, 110, 0.92), rgba(92, 60, 190, 0.92));
+  border-top: 0.7cqw solid #ffd166; border-bottom: 0.7cqw solid #ffd166;
+  box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, 0.35);
 }

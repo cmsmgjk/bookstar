@@ -37,6 +37,15 @@ function bookProgress(book) {
   return Math.min(1, (p.ch + p.frac) / book.chapterCount);
 }
 
+/* ---------- 책장 폴더 ---------- */
+
+const FOLDERS = [
+  { id: 'kids', title: '어린이', sub: '초등학생을 위한 동화', emoji: '🧸', tint: '#F0A93B' },
+  { id: 'teen', title: '청소년', sub: '중학생 눈높이로 다시 쓴 이야기', emoji: '🌙', tint: '#5856C9' },
+];
+const folderOf = (book) => FOLDERS.find((f) => f.id === book.folder) || FOLDERS[0];
+const folderBooks = (id) => books.filter((b) => folderOf(b).id === id);
+
 /* ---------- 화면 전환 ---------- */
 
 let books = null;
@@ -45,9 +54,10 @@ let cleanup = null;   // 읽기 화면이 걸어 둔 이벤트를 치우는 함�
 
 function parseRoute() {
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  if (p[0] === 'f' && FOLDERS.some((f) => f.id === p[1])) return { name: 'folder', id: p[1] };
   if (p[0] === 'book' && p[1]) return { name: 'book', id: p[1] };
   if (p[0] === 'read' && p[1]) return { name: 'read', id: p[1], ch: Number(p[2]) || 0 };
-  return { name: 'shelf' };
+  return { name: 'home' };
 }
 
 async function route() {
@@ -55,9 +65,11 @@ async function route() {
   let draw;
   try {
     // 책장에 올 때마다 목록을 새로 받아서, 앱을 켜 둔 사이에 넣은 새 책도 바로 보이게 한다.
-    if (r.name === 'shelf' || !books) books = await loadBooks();
-    if (r.name === 'shelf') {
-      draw = () => drawShelf();
+    if (r.name === 'home' || r.name === 'folder' || !books) books = await loadBooks();
+    if (r.name === 'home') {
+      draw = () => drawHome();
+    } else if (r.name === 'folder') {
+      draw = () => drawShelf(FOLDERS.find((f) => f.id === r.id));
     } else {
       let book = books.find((b) => b.id === r.id);
       if (!book) {
@@ -108,11 +120,36 @@ function coverHTML(book, morph) {
     ${art}
     <span class="cover-title">${esc(book.title)}</span>
     <span class="cover-author">${esc(book.author)}</span>
+    ${book.folder === 'teen' ? '<span class="edition">청소년판</span>' : ''}
   </div>`;
 }
 
-function drawShelf() {
-  const items = books.map((b) => {
+function drawHome() {
+  const tiles = FOLDERS.map((f) => {
+    const list = folderBooks(f.id);
+    const minis = list.slice(0, 4).map((b) => b.cover_image
+      ? `<img class="mini" src="${esc(b.cover_image)}" alt="" />`
+      : `<span class="mini" style="--c:${esc(b.cover_color)}">${esc(b.cover_emoji)}</span>`).join('');
+    const inside = list.length
+      ? `<div class="minis">${minis}</div>`
+      : `<div class="folder-empty"><span>${f.emoji}</span><small>곧 책이 들어와요</small></div>`;
+    return `<a class="folder" href="#/f/${f.id}" style="--t:${f.tint}">
+      <div class="folder-tile">${inside}${f.id === 'teen' ? '<span class="folder-badge">청소년판</span>' : ''}</div>
+      <div class="folder-name"><strong>${esc(f.title)}</strong><span>${list.length ? `${list.length}권` : '준비 중'}</span></div>
+      <p class="folder-sub">${esc(f.sub)}</p>
+    </a>`;
+  });
+  app.innerHTML = `<main class="shelf">
+    <header class="shelf-head">
+      <h1>별빛서재</h1>
+      <p>오늘은 어떤 이야기를 읽어 볼까?</p>
+    </header>
+    <div class="folders">${tiles.join('')}</div>
+  </main>`;
+}
+
+function drawShelf(folder) {
+  const items = folderBooks(folder.id).map((b) => {
     const pct = Math.round(bookProgress(b) * 100);
     const label = pct >= 100 ? '다 읽었어요' : pct > 0 ? `${pct}% 읽는 중` : `${b.chapterCount}개 이야기`;
     return `<a class="shelf-item" href="#/book/${encodeURIComponent(b.id)}" data-book="${esc(b.id)}">
@@ -124,11 +161,12 @@ function drawShelf() {
     </a>`;
   });
   app.innerHTML = `<main class="shelf">
+    <a class="back" href="#/" aria-label="별빛서재로">‹ 별빛서재</a>
     <header class="shelf-head">
-      <h1>별빛서재</h1>
-      <p>오늘은 어떤 이야기를 읽어 볼까?</p>
+      <h1>${folder.emoji} ${esc(folder.title)}</h1>
+      <p>${esc(folder.sub)}</p>
     </header>
-    <div class="shelf-grid">${items.join('') || '<p class="empty">아직 책이 없어요.</p>'}</div>
+    <div class="shelf-grid">${items.join('') || '<p class="empty">아직 책이 없어요. 곧 들어올 거예요!</p>'}</div>
   </main>`;
 
   // 누른 표지가 책 화면의 표지로 이어지도록 이름표를 옮겨 붙인다.
@@ -151,7 +189,7 @@ function drawBook(book, chapters) {
   const id = encodeURIComponent(book.id);
 
   app.innerHTML = `<main class="book">
-    <a class="back" href="#/" aria-label="책장으로">‹ 책장</a>
+    <a class="back" href="#/f/${folderOf(book).id}" aria-label="책장으로">‹ ${esc(folderOf(book).title)}</a>
     <div class="book-hero">
       ${coverHTML(book, true)}
       <div class="book-info">
@@ -186,7 +224,7 @@ function drawReader(book, chapters, chIdx) {
        <p class="end-next">${esc(chapters[chIdx + 1].title)}</p>`
     : `<p class="end-emoji">🎉</p>
        <p class="end-label">끝까지 다 읽었어요!</p>
-       <a class="cta" href="#/">책장으로 돌아가기</a>`;
+       <a class="cta" href="#/f/${folderOf(book).id}">책장으로 돌아가기</a>`;
 
   app.innerHTML = `<section class="reader">
     <header class="bar">
